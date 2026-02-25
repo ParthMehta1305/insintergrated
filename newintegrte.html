@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Term Insurance Advisory - Buy It Right</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        // Earthy Terracotta Palette
+                        brandOrange: '#b45309', // Deep Terracotta
+                        brandOrangeHover: '#92400e',
+                        brandOrangeLight: '#fef3c7', // Warm Amber-100
+                        brandOrangeLighter: '#fffbeb', // Warm Amber-50
+                        
+                        // Accent colors for hovers (high contrast)
+                        accentGreen: '#059669',
+                        accentBlue: '#0284c7',
+                        accentRed: '#dc2626',
+                        accentPurple: '#9333ea',
+                        accentPink: '#db2777',
+                        
+                        bgGray: '#fefce8', // Subtly warm paper background
+                        txtMain: '#451a03', // Deepest brown for headings
+                        txtMuted: '#78350f', // Softer brown for paragraphs
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 40px -10px rgba(180,83,9,0.08)',
+                        'btn': '0 4px 14px rgba(180,83,9,0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif !important; }
+        body { -webkit-font-smoothing: antialiased; }
+        
+        /* Timeline Connector for Step 2 of Landing Page */
+        .timeline-connector {
+            content: '';
+            position: absolute;
+            left: 1.25rem;
+            top: 2.5rem;
+            bottom: -1rem;
+            width: 2px;
+            background-image: linear-gradient(to bottom, #fde68a 50%, transparent 50%);
+            background-size: 2px 8px;
+            background-repeat: repeat-y;
+            z-index: 0;
+        }
+
+        /* Modal & Calculator Styles */
+        .step-container { display: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .step-container.active { display: block; opacity: 1; animation: fadeIn 0.4s ease-in-out forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Radio/Checkbox styling for Calculator */
+        .custom-toggle:checked + div {
+            background-color: #fef3c7;
+            border-color: #b45309;
+            color: #b45309;
+            font-weight: 600;
+        }
+        .custom-toggle-checkbox:checked + div {
+            background-color: #b45309;
+            border-color: #b45309;
+            color: white;
+        }
+        
+        /* Modal visibility utility */
+        .modal-active { overflow: hidden; } /* Prevents background scrolling */
+    </style>
+</head>
+<body class="bg-brandOrangeLighter text-txtMain overflow-x-hidden">
+
+    <section class="max-w-6xl mx-auto px-6 pt-16 pb-12 md:pt-24 md:pb-20">
+        <div class="grid md:grid-cols-2 gap-8 lg:gap-16 items-center">
+            
+            <div class="text-center md:text-left z-10">
+                <h1 class="text-4xl md:text-5xl lg:text-[54px] font-bold text-txtMain leading-[1.15] mb-5 tracking-tight">
+                    We don't sell term insurance, we <span class="text-brandOrange">advise you to pick the right one.</span>
+                </h1>
+                <p class="text-lg md:text-xl text-txtMuted mb-8 leading-relaxed max-w-lg mx-auto md:mx-0">
+                    You've worked hard to build a life for your family. We offer unbiased, expert advice to help you protect their future—without the sales pitch.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start items-center">
+                    <button onclick="openCalculator()" class="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-brandOrange hover:bg-brandOrangeHover text-white font-medium px-8 py-4 rounded-xl shadow-btn transition-all duration-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        Calculate your cover
+                    </button>
+                    
+                    <button class="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-white hover:bg-brandOrangeLight text-brandOrange font-medium px-8 py-4 rounded-xl border border-amber-200 shadow-sm transition-all duration-200">
+                        <svg class="w-5 h-5 text-accentGreen" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                        </svg>
+                        Chat on WhatsApp
+                    </button>
+                </div>
+            </div>
+
+            <div class="hidden md:flex justify-center items-center relative">
+                <div class="absolute inset-0 bg-brandOrangeLight rounded-full blur-[60px] opacity-80"></div>
+                <svg class="relative z-10 w-full max-w-sm text-txtMain opacity-90 drop-shadow-sm" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M180 380 Q 250 420 320 380" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M120 400 L 180 380 M 380 400 L 320 380" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="200" cy="180" r="45" stroke="currentColor" stroke-width="6"/>
+                    <path d="M200 225 C 180 280 150 330 180 380" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M200 250 Q 260 220 280 180" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="310" cy="150" r="30" stroke="currentColor" stroke-width="6"/>
+                    <path d="M310 180 C 320 230 330 280 320 380" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M380 360 Q 420 340 430 380 Q 400 400 380 380" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="80" cy="120" r="10" fill="#b45309"/>
+                    <circle cx="420" cy="200" r="6" fill="#059669"/>
+                    <path d="M100 280 L 115 295 L 100 310" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-6 pt-8 pb-12">
+        
+        <div class="text-center mb-10">
+            <h2 class="text-3xl md:text-4xl font-bold text-txtMain mb-4 tracking-tight">
+                Here for your loved ones,<br class="hidden md:block"> when you're not around
+            </h2>
+            <p class="text-lg md:text-xl text-txtMuted max-w-2xl mx-auto">
+                <strong class="text-brandOrange font-semibold">Term insurance</strong> secures your family with a massive corpus at a tiny premium, guaranteeing their lifestyle never drops.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-10 gap-x-8 mb-12">
+            <div class="flex flex-col items-center text-center group cursor-default">
+                <div class="w-24 h-24 bg-white border border-amber-200 rounded-full flex items-center justify-center mb-5 shadow-sm group-hover:border-accentGreen group-hover:shadow-md transition-all duration-300">
+                    <svg class="w-10 h-10 text-amber-700/40 group-hover:text-accentGreen transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l2 2 4-4"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-txtMain mb-2 group-hover:text-accentGreen transition-colors duration-300">Income continuity</h3>
+                <p class="text-txtMuted text-sm leading-relaxed px-4">Maintain your family's ongoing financial security</p>
+            </div>
+            <div class="flex flex-col items-center text-center group cursor-default">
+                <div class="w-24 h-24 bg-white border border-amber-200 rounded-full flex items-center justify-center mb-5 shadow-sm group-hover:border-accentBlue group-hover:shadow-md transition-all duration-300">
+                    <svg class="w-10 h-10 text-amber-700/40 group-hover:text-accentBlue transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-txtMain mb-2 group-hover:text-accentBlue transition-colors duration-300">Home payments</h3>
+                <p class="text-txtMuted text-sm leading-relaxed px-4">Pay off your mortgage and maintain your property</p>
+            </div>
+            <div class="flex flex-col items-center text-center group cursor-default">
+                <div class="w-24 h-24 bg-white border border-amber-200 rounded-full flex items-center justify-center mb-5 shadow-sm group-hover:border-accentRed group-hover:shadow-md transition-all duration-300">
+                    <svg class="w-10 h-10 text-amber-700/40 group-hover:text-accentRed transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-txtMain mb-2 group-hover:text-accentRed transition-colors duration-300">Remaining debt</h3>
+                <p class="text-txtMuted text-sm leading-relaxed px-4">Handle your loans and debts so your family doesn't have to</p>
+            </div>
+            <div class="flex flex-col items-center text-center group cursor-default">
+                <div class="w-24 h-24 bg-white border border-amber-200 rounded-full flex items-center justify-center mb-5 shadow-sm group-hover:border-accentPurple group-hover:shadow-md transition-all duration-300">
+                    <svg class="w-10 h-10 text-amber-700/40 group-hover:text-accentPurple transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14v7"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-txtMain mb-2 group-hover:text-accentPurple transition-colors duration-300">College fees</h3>
+                <p class="text-txtMuted text-sm leading-relaxed px-4">Guarantee your children's education and future dreams</p>
+            </div>
+            <div class="flex flex-col items-center text-center group cursor-default">
+                <div class="w-24 h-24 bg-white border border-amber-200 rounded-full flex items-center justify-center mb-5 shadow-sm group-hover:border-accentPink group-hover:shadow-md transition-all duration-300">
+                    <svg class="w-10 h-10 text-amber-700/40 group-hover:text-accentPink transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-txtMain mb-2 group-hover:text-accentPink transition-colors duration-300">Final expenses</h3>
+                <p class="text-txtMuted text-sm leading-relaxed px-4">Cover any immediate medical bills or end-of-life services</p>
+            </div>
+            <div class="flex flex-col items-center text-center group cursor-default">
+                <div class="w-24 h-24 bg-white border border-amber-200 rounded-full flex items-center justify-center mb-5 shadow-sm group-hover:border-brandOrange group-hover:shadow-md transition-all duration-300">
+                    <svg class="w-10 h-10 text-amber-700/40 group-hover:text-brandOrange transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-txtMain mb-2 group-hover:text-brandOrange transition-colors duration-300">Quality of life</h3>
+                <p class="text-txtMuted text-sm leading-relaxed px-4">Help your loved ones seamlessly maintain their current lifestyle</p>
+            </div>
+        </div>
+
+        <div class="flex justify-center mb-16">
+            <button onclick="openCalculator()" class="inline-flex items-center gap-2 bg-brandOrange hover:bg-brandOrangeHover text-white font-medium px-10 py-4 rounded-xl shadow-btn transition-all duration-200 text-lg">
+                Calculate your cover
+                <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+        </div>
+
+        <div class="bg-brandOrangeLight rounded-3xl p-8 md:p-10 text-center max-w-4xl mx-auto mb-16 border border-amber-200">
+            <h2 class="text-2xl md:text-3xl font-bold text-txtMain mb-4">
+                Insurers view you differently. <span class="text-brandOrange">We find the one that views you best.</span>
+            </h2>
+            <p class="text-lg text-txtMuted max-w-2xl mx-auto mb-8">
+                Premiums vary wildly based on your profile. We compare top providers side-by-side to find your perfect match.
+            </p>
+            <div class="flex flex-wrap justify-center items-center gap-6 md:gap-10 opacity-60 grayscale mix-blend-multiply text-txtMain">
+                 <span class="text-sm md:text-base font-bold font-serif">HDFC Life</span>
+                 <span class="text-sm md:text-base font-bold font-serif">ICICI Pru</span>
+                 <span class="text-sm md:text-base font-bold font-serif">Max Life</span>
+                 <span class="text-sm md:text-base font-bold font-serif">Tata AIA</span>
+                 <span class="text-sm md:text-base font-bold font-serif">SBI Life</span>
+            </div>
+        </div>
+
+        <p class="text-lg text-center text-txtMuted max-w-3xl mx-auto mb-10 leading-relaxed border-t border-amber-200/50 pt-10">
+            <strong class="text-txtMain">Life insurance is meant for protection, not investment.</strong> Products that promise both are just marketing gimmicks that fail at both.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border-2 border-emerald-200 p-8 relative overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-bl-full"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-accentGreen" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-txtMain">Term Insurance<br><span class="text-sm font-normal text-accentGreen">(The Right Way)</span></h3>
+                </div>
+                <div class="space-y-4">
+                    <div><p class="text-sm text-amber-700/60 mb-1">The Cover:</p><p class="text-base font-medium text-txtMain">Massive (₹1 Crore+)</p></div>
+                    <div><p class="text-sm text-amber-700/60 mb-1">The Cost:</p><p class="text-base font-medium text-txtMain">Tiny (₹500–1,000/month)</p></div>
+                    <div><p class="text-sm text-amber-700/60 mb-1">The Focus:</p><p class="text-base font-medium text-txtMain">100% pure risk protection</p></div>
+                    <div class="pt-2 border-t border-amber-50"><p class="text-sm text-amber-700/60 mb-1">The Strategy:</p><p class="text-base font-medium text-txtMain">Buy term to protect, invest the rest separately to grow.</p></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border-2 border-rose-200 p-8 relative overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md">
+                <div class="absolute top-0 right-0 w-20 h-20 bg-rose-50 rounded-bl-full"></div>
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-accentRed" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-txtMain">Other Life Insurance<br><span class="text-sm font-normal text-accentRed">(ULIPs, Endowments)</span></h3>
+                </div>
+                <div class="space-y-4">
+                    <div><p class="text-sm text-amber-700/60 mb-1">The Cover:</p><p class="text-base font-medium text-txtMain">Inadequate (₹10–20 Lakhs)</p></div>
+                    <div><p class="text-sm text-amber-700/60 mb-1">The Cost:</p><p class="text-base font-medium text-txtMain">Huge (Often ₹5,000+/month)</p></div>
+                    <div><p class="text-sm text-amber-700/60 mb-1">The Focus:</p><p class="text-base font-medium text-txtMain">Messy mix of insurance & investment</p></div>
+                    <div class="pt-2 border-t border-amber-50"><p class="text-sm text-amber-700/60 mb-1">The Strategy:</p><p class="text-base font-medium text-txtMain">Traps your money in funds giving poor 4-6% returns.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-12 md:py-20 bg-white border-t border-amber-100">
+        <div class="max-w-6xl mx-auto px-6">
+            
+            <div class="text-center mb-12 md:mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-txtMain mb-4 tracking-tight">Good to know...</h2>
+                <p class="text-lg md:text-xl text-txtMuted max-w-2xl mx-auto">
+                    Term insurance can be confusing, so we worked hard to make it simple.
+                </p>
+                <h3 class="text-xl md:text-2xl font-semibold text-brandOrange mt-8 font-serif italic">Experience the codename process:</h3>
+            </div>
+            
+            <div class="space-y-10 md:space-y-12">
+                
+                <div class="grid md:grid-cols-12 gap-6 md:gap-12 items-start group cursor-default">
+                    <div class="md:col-span-1 text-5xl md:text-6xl font-extrabold text-amber-200 transition-all duration-300 group-hover:text-brandOrange group-hover:-translate-y-2">01</div>
+                    <div class="md:col-span-5 pt-1 md:pt-3">
+                        <h3 class="text-2xl font-bold text-txtMain mb-3 transition-colors duration-300 group-hover:text-brandOrange">Unbiased, Expert Consultation</h3>
+                        <p class="text-txtMuted text-lg leading-relaxed">
+                            Talk to IRDAI-certified experts and use our proprietary formula to find your perfect cover. <strong class="text-txtMain">Compare top insurers side-by-side</strong> and choose with confidence.
+                        </p>
+                    </div>
+                    <div class="md:col-span-6 bg-brandOrangeLighter rounded-3xl p-6 md:p-8 shadow-sm border border-amber-100 flex flex-col gap-4 transition-all duration-300 group-hover:shadow-md">
+                        <div class="flex items-center gap-4 bg-brandOrangeLight p-4 rounded-2xl">
+                            <div class="w-10 h-10 bg-white text-brandOrange border border-amber-200 rounded-full flex items-center justify-center font-bold">✓</div>
+                            <p class="font-medium text-txtMain">Proprietary coverage calculator</p>
+                        </div>
+                        <div class="flex items-center gap-4 bg-brandOrangeLight p-4 rounded-2xl">
+                            <div class="w-10 h-10 bg-white text-brandOrange border border-amber-200 rounded-full flex items-center justify-center font-bold">✓</div>
+                            <p class="font-medium text-txtMain">Side-by-side policy comparison</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-6 md:gap-12 items-start group cursor-default relative">
+                    <div class="md:col-span-1 text-5xl md:text-6xl font-extrabold text-amber-200 transition-all duration-300 group-hover:text-brandOrange group-hover:-translate-y-2">02</div>
+                    <div class="md:col-span-5 pt-1 md:pt-3">
+                        <h3 class="text-2xl font-bold text-txtMain mb-3 transition-colors duration-300 group-hover:text-brandOrange">Flawless Application Support</h3>
+                        <p class="text-txtMuted text-lg leading-relaxed">
+                            Avoid claim rejections. We handhold you through the entire application process and medical tests to <strong class="text-txtMain">ensure 100% accuracy</strong>.
+                        </p>
+                    </div>
+                    
+                    <div class="md:col-span-6 bg-brandOrangeLighter rounded-3xl p-6 md:p-8 shadow-sm border border-amber-100 transition-all duration-300 group-hover:shadow-md relative overflow-hidden">
+                        <div class="absolute -top-10 -right-10 w-32 h-32 bg-brandOrangeLight rounded-full blur-2xl opacity-50 pointer-events-none"></div>
+
+                        <div class="space-y-5 relative z-10">
+                            <div class="flex gap-4 items-start relative">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-10 h-10 bg-brandOrangeLight text-brandOrange border border-amber-200 rounded-full flex items-center justify-center shadow-sm z-10 relative">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd" /></svg>
+                                    </div>
+                                    <div class="timeline-connector"></div>
+                                </div>
+                                <p class="text-txtMain font-medium pt-2">Understand insurance basics</p>
+                            </div>
+                             <div class="flex gap-4 items-start relative">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-10 h-10 bg-brandOrangeLight text-brandOrange border border-amber-200 rounded-full flex items-center justify-center shadow-sm z-10 relative">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"> <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                                    </div>
+                                    <div class="timeline-connector"></div>
+                                </div>
+                                <p class="text-txtMain font-medium pt-2">Compare policy options</p>
+                            </div>
+                            <div class="flex gap-4 items-start relative">
+                                <div class="flex flex-col items-center">
+                                    <div class="w-10 h-10 bg-brandOrangeLight text-brandOrange border border-amber-200 rounded-full flex items-center justify-center shadow-sm z-10 relative">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 2a2 2 0 00-2 2v14l3.5-2 3.5 2 3.5-2 3.5 2V4a2 2 0 00-2-2H5zm2 5a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 110 2H8a1 1 0 01-1-1zm0 4a1 1 0 011-1h2a1 1 0 110 2H8a1 1 0 01-1-1z" clip-rule="evenodd" /></svg>
+                                    </div>
+                                    <div class="timeline-connector" style="bottom: 1rem;"></div>
+                                </div>
+                                <p class="text-txtMain font-medium pt-2">Clarify coverage details</p>
+                            </div>
+                             <div class="flex gap-4 items-start">
+                                 <div class="w-10 h-10 bg-brandOrange text-white rounded-full flex items-center justify-center shadow-sm shrink-0 z-10 relative">
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+                                 </div>
+                                <p class="text-txtMain font-bold pt-2">Fill application with advisor</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-6 md:gap-12 items-start group cursor-default">
+                    <div class="md:col-span-1 text-5xl md:text-6xl font-extrabold text-amber-200 transition-all duration-300 group-hover:text-brandOrange group-hover:-translate-y-2">03</div>
+                    <div class="md:col-span-5 pt-1 md:pt-3">
+                        <h3 class="text-2xl font-bold text-txtMain mb-3 transition-colors duration-300 group-hover:text-brandOrange">Easy Post-Purchase Updates</h3>
+                        <p class="text-txtMuted text-lg leading-relaxed">
+                            <strong class="text-txtMain">We handle all future policy updates</strong> for you, from changing nominees to increasing coverage as your life changes.
+                        </p>
+                    </div>
+                    <div class="md:col-span-6 bg-brandOrangeLighter rounded-3xl p-6 md:p-8 shadow-sm border border-amber-100 flex items-center justify-center transition-all duration-300 group-hover:shadow-md">
+                         <div class="text-center">
+                            <div class="w-16 h-16 bg-brandOrangeLight rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-amber-200 transition-colors duration-300">
+                                <svg class="w-8 h-8 text-brandOrange" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+                            </div>
+                            <p class="font-semibold text-txtMain text-xl">Lifetime Policy Management</p>
+                         </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-6 md:gap-12 items-start group cursor-default">
+                    <div class="md:col-span-1 text-5xl md:text-6xl font-extrabold text-amber-200 transition-all duration-300 group-hover:text-brandOrange group-hover:-translate-y-2">04</div>
+                    <div class="md:col-span-5 pt-1 md:pt-3">
+                        <h3 class="text-2xl font-bold text-txtMain mb-3 transition-colors duration-300 group-hover:text-brandOrange">Lifetime Claim Assistance</h3>
+                        <p class="text-txtMuted text-lg leading-relaxed">
+                            If the unthinkable happens, your family won't fight toll-free numbers. We <strong class="text-txtMain">handle the entire claim process</strong> for a quick settlement.
+                        </p>
+                    </div>
+                     <div class="md:col-span-6 bg-brandOrangeLighter rounded-3xl p-6 md:p-8 shadow-sm border border-amber-100 flex items-center justify-center transition-all duration-300 group-hover:shadow-md">
+                         <div class="text-center">
+                            <div class="w-16 h-16 bg-brandOrangeLight rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-amber-200 transition-colors duration-300">
+                                <svg class="w-8 h-8 text-brandOrange" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
+                            </div>
+                            <p class="font-semibold text-txtMain text-xl">Your family's dedicated advocate</p>
+                         </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="mt-16 bg-brandOrangeLight border border-amber-200 rounded-3xl p-8 md:p-12 text-center max-w-4xl mx-auto shadow-sm">
+                <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm mx-auto mb-4 text-brandOrange">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-brandOrange mb-3">The "Zero Spam" Promise</h3>
+                <p class="text-lg text-amber-900/80 leading-relaxed mb-6 max-w-2xl mx-auto">
+                    We promise to never spam your phone or force a purchase. You get 100% honest advice, and the final decision is yours.
+                </p>
+                <button class="bg-brandOrange hover:bg-brandOrangeHover text-white shadow-btn rounded-xl px-10 py-4 font-semibold text-lg transition-transform hover:-translate-y-0.5">
+                    Book your free consultation
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="py-20 bg-brandOrangeLighter text-center border-t border-amber-100">
+        <div class="max-w-4xl mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl lg:text-6xl font-normal text-txtMain mb-6 font-serif">
+                Learn, compare, and buy with
+                <span class="italic relative inline-block text-txtMain ml-1">
+                    codename
+                    <svg class="absolute w-[110%] h-4 -bottom-1 -left-[5%] text-brandOrange" viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                        <path d="M5 12 Q 50 2 95 8" />
+                    </svg>
+                </span>
+            </h2>
+            <p class="text-lg md:text-xl text-txtMuted max-w-3xl mx-auto">
+                We don't play favorites. Our experts scan top insurers, compare their hidden clauses and exact quotes, so you can pick the perfect policy with zero guesswork.
+            </p>
+        </div>
+    </section>
+
+    <section class="relative bg-[#291507] pt-24 pb-32 md:pt-32 md:pb-40 overflow-hidden">
+        
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] md:w-[800px] md:h-[800px] bg-brandOrange opacity-[0.25] blur-[120px] rounded-full pointer-events-none z-0"></div>
+
+        <div class="relative z-20 max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-5xl font-bold text-amber-50 mb-6 tracking-tight">
+                A tiny price, for a huge sigh of relief
+            </h2>
+            <p class="text-lg md:text-xl text-amber-200/80 mb-10">
+                Your future self will thank you. <span class="text-white font-semibold italic">codename</span> Term Life, starting at ₹500/mo.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button onclick="openCalculator()" class="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-brandOrange hover:bg-brandOrangeHover text-white font-medium px-10 py-4 rounded-xl shadow-[0_0_20px_rgba(180,83,9,0.5)] transition-all duration-200 text-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    Calculate your cover
+                </button>
+                
+                <button class="w-full sm:w-auto inline-flex justify-center items-center gap-2 bg-[#3f2111] hover:bg-[#4f2a16] text-amber-50 font-medium px-10 py-4 rounded-xl border border-amber-900 shadow-sm transition-all duration-200 text-lg">
+                    <svg class="w-5 h-5 text-accentGreen" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                    </svg>
+                    Chat on WhatsApp
+                </button>
+            </div>
+        </div>
+
+        <div class="absolute inset-0 z-10 opacity-[0.15] mix-blend-screen pointer-events-none">
+            <img src="https://images.unsplash.com/photo-1541814674751-248d28c3ea6a?auto=format&fit=crop&w=1200&q=80" alt="Peaceful sleeping baby" class="w-full h-full object-cover object-center scale-105 blur-[2px]">
+        </div>
+        
+        <div class="absolute inset-0 z-10 bg-gradient-to-t from-[#291507] via-transparent to-[#291507] pointer-events-none"></div>
+
+    </section>
+
+    <div id="calculator-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-txtMain/40 backdrop-blur-sm transition-opacity" onclick="closeCalculator()"></div>
+        
+        <div class="absolute inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4 md:p-8">
+                
+                <div class="relative bg-white w-full max-w-3xl rounded-3xl shadow-2xl p-6 md:p-10 z-10">
+                    
+                    <button onclick="closeCalculator()" class="absolute top-5 right-5 text-txtMuted hover:text-brandOrange transition-colors p-2 bg-amber-50 hover:bg-amber-100 rounded-full">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+
+                    <div class="text-center mb-8 mt-2">
+                        <h2 class="text-2xl md:text-3xl font-bold mb-2 tracking-tight">Let's calculate your exact needs</h2>
+                        <p class="text-txtMuted text-sm">Takes less than 3 minutes. Your data is perfectly safe with us.</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-semibold text-brandOrange" id="step-indicator">Step 1 of 5</span>
+                            <span class="text-sm text-txtMuted font-medium" id="step-title">Basic Details</span>
+                        </div>
+                        <div class="w-full bg-amber-100 rounded-full h-2">
+                            <div class="bg-brandOrange h-2 rounded-full transition-all duration-300" id="progress-bar" style="width: 20%"></div>
+                        </div>
+                    </div>
+
+                    <form id="calculator-form" onsubmit="event.preventDefault();">
+                        
+                        <div class="step-container active" id="step-1">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">First Name</label>
+                                    <input type="text" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all" placeholder="John">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Last Name</label>
+                                    <input type="text" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all" placeholder="Doe">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Gender</label>
+                                    <select class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all bg-white">
+                                        <option value="" disabled selected>Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Others">Others</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Date of Birth</label>
+                                    <input type="date" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all text-txtMuted">
+                                </div>
+                                <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1.5">Highest Education</label>
+                                        <select class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all bg-white">
+                                            <option value="" disabled selected>Select Education</option>
+                                            <option value="Below 10th">Below 10th</option>
+                                            <option value="10th">10th</option>
+                                            <option value="12th">12th</option>
+                                            <option value="Graduate">Graduate</option>
+                                            <option value="Post Graduate or Professional">Post Graduate or Professional</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1.5">Pincode</label>
+                                        <input type="number" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all" placeholder="e.g. 400001">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-container" id="step-2">
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-base font-medium mb-3">Do you smoke or consume tobacco?</label>
+                                    <div class="flex gap-4">
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="smoke" value="Yes" class="custom-toggle hidden">
+                                            <div class="text-center py-3 border border-amber-200 rounded-xl transition-all">Yes</div>
+                                        </label>
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="smoke" value="No" class="custom-toggle hidden" checked>
+                                            <div class="text-center py-3 border border-amber-200 rounded-xl transition-all">No</div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-base font-medium mb-3">Do you consume Alcohol?</label>
+                                    <div class="flex gap-4">
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="alcohol" value="Yes" class="custom-toggle hidden">
+                                            <div class="text-center py-3 border border-amber-200 rounded-xl transition-all">Yes</div>
+                                        </label>
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="alcohol" value="No" class="custom-toggle hidden" checked>
+                                            <div class="text-center py-3 border border-amber-200 rounded-xl transition-all">No</div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-container" id="step-3">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Source of Income</label>
+                                    <select class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all bg-white">
+                                        <option value="" disabled selected>Select Source</option>
+                                        <option value="Salary">Salary</option>
+                                        <option value="Business">Business</option>
+                                        <option value="Professional">Professional</option>
+                                        <option value="Others">Others</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Amount per Annum (₹)</label>
+                                    <input type="number" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all" placeholder="e.g. 1500000">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Income Stability in near future</label>
+                                    <select class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all bg-white">
+                                        <option value="" disabled selected>Select Option</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                        <option value="Don't Know">Don't Know</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Probable Age of Retirement</label>
+                                    <select class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange focus:ring-2 focus:ring-brandOrange/20 outline-none transition-all bg-white">
+                                        <option value="" disabled selected>Select Age</option>
+                                        <option value="50">50</option>
+                                        <option value="55">55</option>
+                                        <option value="60">60</option>
+                                        <option value="65">65</option>
+                                        <option value="70">70</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-container" id="step-4">
+                            <div class="mb-6">
+                                <label class="block text-base font-medium mb-3">Do you have dependants?</label>
+                                <div class="flex gap-4">
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" name="has_dependants" value="Yes" class="custom-toggle hidden" onchange="toggleDependantList(true)">
+                                        <div class="text-center py-3 border border-amber-200 rounded-xl transition-all">Yes</div>
+                                    </label>
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" name="has_dependants" value="No" class="custom-toggle hidden" checked onchange="toggleDependantList(false)">
+                                        <div class="text-center py-3 border border-amber-200 rounded-xl transition-all">No</div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="dependants-list" class="hidden mb-6 p-5 bg-brandOrangeLighter rounded-2xl border border-amber-100">
+                                <label class="block text-sm font-medium mb-3">Who are your dependants? (Select all that apply)</label>
+                                <div class="flex flex-wrap gap-3 mb-4">
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" value="Mother" class="custom-toggle-checkbox hidden">
+                                        <div class="px-5 py-2 border border-amber-200 rounded-lg transition-all bg-white text-sm font-medium">Mother</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" value="Father" class="custom-toggle-checkbox hidden">
+                                        <div class="px-5 py-2 border border-amber-200 rounded-lg transition-all bg-white text-sm font-medium">Father</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" value="Spouse" class="custom-toggle-checkbox hidden">
+                                        <div class="px-5 py-2 border border-amber-200 rounded-lg transition-all bg-white text-sm font-medium">Spouse</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" value="Children" class="custom-toggle-checkbox hidden">
+                                        <div class="px-5 py-2 border border-amber-200 rounded-lg transition-all bg-white text-sm font-medium">Children</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="checkbox" id="dep-others-check" value="Others" class="custom-toggle-checkbox hidden" onchange="toggleOtherDependant()">
+                                        <div class="px-5 py-2 border border-amber-200 rounded-lg transition-all bg-white text-sm font-medium">Others</div>
+                                    </label>
+                                </div>
+                                <div id="dep-others-input" class="hidden">
+                                    <input type="text" placeholder="Please specify others..." class="w-full px-4 py-2.5 rounded-xl border border-amber-200 focus:border-brandOrange outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-base font-medium mb-3">Can your family manage Rs. 2 Crores if received suddenly?</label>
+                                <div class="flex gap-4">
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" name="manage_funds" value="Yes" class="custom-toggle hidden">
+                                        <div class="text-center py-3 border border-amber-200 rounded-xl transition-all">Yes</div>
+                                    </label>
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" name="manage_funds" value="No" class="custom-toggle hidden">
+                                        <div class="text-center py-3 border border-amber-200 rounded-xl transition-all">No</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-container" id="step-5">
+                            <div class="space-y-8 max-h-[60vh] overflow-y-auto pr-2 pb-4 scrollbar-hide">
+                                
+                                <div>
+                                    <label class="block text-base font-medium mb-3">Do you know your family's monthly Living Expenses?</label>
+                                    <div class="flex gap-4 mb-4">
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="knows_expenses" value="Yes" class="custom-toggle hidden" checked onchange="toggleWN1(false)">
+                                            <div class="text-center py-3 border border-amber-200 rounded-xl transition-all text-sm md:text-base">Yes, I know</div>
+                                        </label>
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="knows_expenses" value="No" class="custom-toggle hidden" onchange="toggleWN1(true)">
+                                            <div class="text-center py-3 border border-amber-200 rounded-xl transition-all text-sm md:text-base">No, help me calculate</div>
+                                        </label>
+                                    </div>
+                                    
+                                    <div id="expense-direct">
+                                        <input type="number" placeholder="Enter Total Monthly Amount (₹)" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange outline-none">
+                                    </div>
+
+                                    <div id="expense-wn1" class="hidden bg-brandOrangeLighter p-5 rounded-2xl border border-amber-100 space-y-3">
+                                        <h3 class="font-semibold text-brandOrange mb-2 border-b border-amber-200 pb-2">Calculate Monthly Expenses</h3>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">House Rent</label><input type="number" class="calc-wn1 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">School Fees</label><input type="number" class="calc-wn1 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Utilities (Gas/Elec)</label><input type="number" class="calc-wn1 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Vehicle & Fuel</label><input type="number" class="calc-wn1 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Maid/Driver Salary</label><input type="number" class="calc-wn1 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Groceries</label><input type="number" class="calc-wn1 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Food & Entertainment</label><input type="number" class="calc-wn1 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center border-b border-amber-200 pb-3"><label class="text-sm">Others</label><input type="number" class="calc-wn1 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center pt-1">
+                                            <label class="font-bold text-sm">Total Monthly:</label>
+                                            <span class="font-bold text-brandOrange" id="wn1-total">₹ 0</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1.5">Large Loans & Advances (₹)</label>
+                                        <input type="number" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange outline-none" placeholder="e.g. Home Loan">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-1.5">Major Upcoming Expenses (₹)</label>
+                                        <input type="number" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange outline-none" placeholder="e.g. Medical">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-base font-medium mb-3">Do you know your Total Accumulated Wealth?</label>
+                                    <div class="flex gap-4 mb-4">
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="knows_wealth" value="Yes" class="custom-toggle hidden" checked onchange="toggleWN2(false)">
+                                            <div class="text-center py-3 border border-amber-200 rounded-xl transition-all text-sm md:text-base">Yes, I know</div>
+                                        </label>
+                                        <label class="flex-1 cursor-pointer">
+                                            <input type="radio" name="knows_wealth" value="No" class="custom-toggle hidden" onchange="toggleWN2(true)">
+                                            <div class="text-center py-3 border border-amber-200 rounded-xl transition-all text-sm md:text-base">No, help me calculate</div>
+                                        </label>
+                                    </div>
+                                    
+                                    <div id="wealth-direct">
+                                        <input type="number" placeholder="Enter Total Wealth (₹)" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange outline-none">
+                                    </div>
+
+                                    <div id="wealth-wn2" class="hidden bg-brandOrangeLighter p-5 rounded-2xl border border-amber-100 space-y-3">
+                                        <h3 class="font-semibold text-brandOrange mb-2 border-b border-amber-200 pb-2">Calculate Accumulated Wealth</h3>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Safe Deposits (FD, PPF, NPS)</label><input type="number" class="calc-wn2 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Cash & Bank Balance</label><input type="number" class="calc-wn2 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Market Investments</label><input type="number" class="calc-wn2 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Real Estate (Not current home)</label><input type="number" class="calc-wn2 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Gold & Valuables</label><input type="number" class="calc-wn2 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center border-b border-amber-200 pb-3"><label class="text-sm">Others</label><input type="number" class="calc-wn2 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                        <div class="grid grid-cols-2 gap-3 items-center pt-1">
+                                            <label class="font-bold text-sm">Total Wealth:</label>
+                                            <span class="font-bold text-brandOrange" id="wn2-total">₹ 0</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-1.5">Existing Life Cover Amount (₹)</label>
+                                    <input type="number" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-brandOrange outline-none" placeholder="If any">
+                                </div>
+
+                                <div class="bg-brandOrangeLighter p-5 rounded-2xl border border-amber-100 space-y-3">
+                                    <h3 class="font-semibold text-brandOrange mb-2 border-b border-amber-200 pb-2">Planned Expenses for Kids</h3>
+                                    <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">No. of Kids Planned</label><input type="number" id="kids-count" class="calc-wn3 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="e.g. 2"></div>
+                                    <div class="grid grid-cols-2 gap-3 items-center"><label class="text-sm">Education Expense per Child</label><input type="number" id="kids-edu" class="calc-wn3 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                    <div class="grid grid-cols-2 gap-3 items-center border-b border-amber-200 pb-3"><label class="text-sm">Marriage Expense per Child</label><input type="number" id="kids-marriage" class="calc-wn3 w-full px-3 py-2 rounded-lg border border-amber-200 outline-none text-sm" placeholder="₹"></div>
+                                    <div class="grid grid-cols-2 gap-3 items-center pt-1">
+                                        <label class="font-bold text-sm">Total Kids Provision:</label>
+                                        <span class="font-bold text-brandOrange" id="wn3-total">₹ 0</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="mt-8 flex justify-between items-center border-t border-amber-100 pt-6">
+                            <button type="button" id="btn-prev" onclick="changeStep(-1)" class="hidden px-5 py-3 font-semibold text-brandOrange bg-brandOrangeLight rounded-xl hover:bg-amber-200 transition-colors">
+                                Back
+                            </button>
+                            <div id="spacer" class="block"></div> 
+                            
+                            <button type="button" id="btn-next" onclick="changeStep(1)" class="px-8 py-3 font-semibold text-white bg-brandOrange rounded-xl hover:bg-brandOrangeHover shadow-btn transition-transform hover:-translate-y-0.5">
+                                Continue
+                            </button>
+                            
+                            <button type="submit" id="btn-submit" onclick="closeCalculator()" class="hidden px-8 py-3 font-semibold text-white bg-accentGreen rounded-xl hover:bg-emerald-700 shadow-[0_4px_14px_rgba(5,150,105,0.3)] transition-transform hover:-translate-y-0.5">
+                                View My Results
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Modal Logic ---
+        function openCalculator() {
+            const modal = document.getElementById('calculator-modal');
+            modal.classList.remove('hidden');
+            document.body.classList.add('modal-active');
+            
+            // Reset to step 1 when opened
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep = 1;
+            document.getElementById(`step-1`).classList.add('active');
+            updateUI();
+        }
+
+        function closeCalculator() {
+            const modal = document.getElementById('calculator-modal');
+            modal.classList.add('hidden');
+            document.body.classList.remove('modal-active');
+        }
+
+        // --- Wizard Logic ---
+        let currentStep = 1;
+        const totalSteps = 5;
+        const stepTitles = [
+            "Basic Details", 
+            "Habits", 
+            "Income Details", 
+            "Dependants", 
+            "Assets & Liabilities"
+        ];
+
+        function changeStep(direction) {
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep += direction;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('step-indicator').innerText = `Step ${currentStep} of ${totalSteps}`;
+            document.getElementById('step-title').innerText = stepTitles[currentStep - 1];
+            document.getElementById('progress-bar').style.width = `${(currentStep / totalSteps) * 100}%`;
+
+            const prevBtn = document.getElementById('btn-prev');
+            const nextBtn = document.getElementById('btn-next');
+            const submitBtn = document.getElementById('btn-submit');
+            const spacer = document.getElementById('spacer');
+
+            if (currentStep === 1) {
+                prevBtn.classList.add('hidden');
+                spacer.classList.remove('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+                spacer.classList.add('hidden');
+            }
+
+            if (currentStep === totalSteps) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // --- Toggle Logic ---
+        function toggleDependantList(show) {
+            const list = document.getElementById('dependants-list');
+            if(show) list.classList.remove('hidden');
+            else list.classList.add('hidden');
+        }
+
+        function toggleOtherDependant() {
+            const isChecked = document.getElementById('dep-others-check').checked;
+            const input = document.getElementById('dep-others-input');
+            if(isChecked) input.classList.remove('hidden');
+            else input.classList.add('hidden');
+        }
+
+        function toggleWN1(showWN) {
+            const direct = document.getElementById('expense-direct');
+            const wn1 = document.getElementById('expense-wn1');
+            if(showWN) {
+                direct.classList.add('hidden');
+                wn1.classList.remove('hidden');
+            } else {
+                direct.classList.remove('hidden');
+                wn1.classList.add('hidden');
+            }
+        }
+
+        function toggleWN2(showWN) {
+            const direct = document.getElementById('wealth-direct');
+            const wn2 = document.getElementById('wealth-wn2');
+            if(showWN) {
+                direct.classList.add('hidden');
+                wn2.classList.remove('hidden');
+            } else {
+                direct.classList.remove('hidden');
+                wn2.classList.add('hidden');
+            }
+        }
+
+        // --- Calculation Logic ---
+        const formatCurrency = (num) => '₹ ' + num.toLocaleString('en-IN');
+
+        document.querySelectorAll('.calc-wn1').forEach(input => {
+            input.addEventListener('input', () => {
+                let total = 0;
+                document.querySelectorAll('.calc-wn1').forEach(inp => total += Number(inp.value) || 0);
+                document.getElementById('wn1-total').innerText = formatCurrency(total);
+            });
+        });
+
+        document.querySelectorAll('.calc-wn2').forEach(input => {
+            input.addEventListener('input', () => {
+                let total = 0;
+                document.querySelectorAll('.calc-wn2').forEach(inp => total += Number(inp.value) || 0);
+                document.getElementById('wn2-total').innerText = formatCurrency(total);
+            });
+        });
+
+        document.querySelectorAll('.calc-wn3').forEach(input => {
+            input.addEventListener('input', () => {
+                const count = Number(document.getElementById('kids-count').value) || 0;
+                const edu = Number(document.getElementById('kids-edu').value) || 0;
+                const marriage = Number(document.getElementById('kids-marriage').value) || 0;
+                const total = count * (edu + marriage);
+                document.getElementById('wn3-total').innerText = formatCurrency(total);
+            });
+        });
+    </script>
+</body>
+</html>
